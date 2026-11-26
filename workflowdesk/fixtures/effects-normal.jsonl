@@ -1,0 +1,2 @@
+{"id": "seal", "op": "dispatch", "args": {"direction": "forward", "visit": 3, "at": 12, "instance": "folio-17"}}
+{"id": "sealed", "op": "receipt", "args": {"token": "seal", "provider": "case-shop-v2", "result": "applied", "at": 13}}

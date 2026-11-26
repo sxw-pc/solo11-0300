@@ -1,0 +1,2 @@
+{"id": "stale", "op": "migrate", "args": {"instance": "folio-17", "expect_version": 1, "expect_visit": 1, "target": 2}}
+{"id": "migrate", "op": "migrate", "args": {"instance": "folio-17", "expect_version": 1, "expect_visit": 2, "target": 2}}

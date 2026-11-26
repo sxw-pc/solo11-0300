@@ -1,0 +1,6 @@
+{"id": "seal", "op": "dispatch", "args": {"direction": "forward", "visit": 3, "at": 12, "instance": "folio-17"}}
+{"id": "not-known", "op": "receipt", "args": {"token": "seal", "provider": "case-shop-v2", "result": "unknown", "at": 13}}
+{"id": "blocked", "op": "dispatch", "args": {"direction": "forward", "visit": 3, "at": 13, "instance": "folio-17"}}
+{"id": "not-applied", "op": "reconcile", "args": {"token": "seal", "provider": "case-shop-v2", "result": "failed", "at": 14}}
+{"id": "release", "op": "dispatch", "args": {"direction": "undo", "visit": 1, "at": 14, "instance": "folio-17"}}
+{"id": "released", "op": "receipt", "args": {"token": "release", "provider": "vault", "result": "applied", "at": 15}}

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "workflow-migration-desk"
+version = "1.0.0"
+description = "Offline durable workflow arbitration and migration"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["workflowdesk*"]
+
+[tool.setuptools.package-data]
+workflowdesk = ["fixtures/*.jsonl"]

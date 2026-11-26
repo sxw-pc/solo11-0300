@@ -1,0 +1,21 @@
+{"id": "publish-folio-1", "op": "publish", "args": {"family": "folio", "version": 1, "start": "reserve", "required": ["crate"], "steps": {"reserve": {"kind": "effect", "provider": "vault", "action": "reserve_v1", "undo": "release_v1", "next": "permit"}, "permit": {"kind": "wait", "signal": "permit", "delay": 10, "tie": "signal", "on_signal": "pack", "on_timer": "undo"}, "pack": {"kind": "effect", "provider": "case-shop", "action": "pack_v1", "undo": "unpack_v1", "next": "handoff"}, "handoff": {"kind": "wait", "signal": "handoff", "delay": 8, "tie": "timer", "on_signal": "done", "on_timer": "undo"}, "done": {"kind": "end", "outcome": "complete"}, "undo": {"kind": "end", "outcome": "unwind"}}}}
+{"id": "publish-folio-2", "op": "publish", "args": {"family": "folio", "version": 2, "start": "reserve_new", "required": ["case", "lane"], "steps": {"reserve_new": {"kind": "effect", "provider": "vault-v2", "action": "reserve_v2", "undo": "release_v2", "next": "permit_new"}, "permit_new": {"kind": "wait", "signal": "permit", "delay": 30, "tie": "timer", "on_signal": "seal", "on_timer": "undo"}, "seal": {"kind": "effect", "provider": "case-shop-v2", "action": "seal_v2", "undo": "break_seal_v2", "next": "handoff_new"}, "handoff_new": {"kind": "wait", "signal": "handoff", "delay": 6, "tie": "signal", "on_signal": "done", "on_timer": "undo"}, "done": {"kind": "end", "outcome": "complete"}, "undo": {"kind": "end", "outcome": "unwind"}}}}
+{"id": "authorize", "op": "authorize", "args": {"family": "folio", "source": 1, "target": 2, "approver": "registry", "wait_map": {"permit": "permit_new"}, "data_map": {"case": {"from": "crate"}, "lane": {"const": "glass"}}}}
+{"id": "folio-17-start", "op": "start", "args": {"instance": "folio-17", "family": "folio", "version": 1, "at": 0, "data": {"crate": "C-17", "unused": "v1-only"}}}
+{"id": "folio-17-reserve", "op": "dispatch", "args": {"instance": "folio-17", "direction": "forward", "visit": 1, "at": 0}}
+{"id": "folio-17-reserved", "op": "receipt", "args": {"token": "folio-17-reserve", "provider": "vault", "result": "applied", "at": 2}}
+{"id": "signal", "op": "signal", "args": {"instance": "folio-17", "visit": 2, "signal": "permit", "at": 12, "payload": {"permit": "P-7"}}}
+{"id": "migrate", "op": "migrate", "args": {"instance": "folio-17", "expect_version": 1, "expect_visit": 2, "target": 2}}
+{"id": "advance", "op": "advance", "args": {"instance": "folio-17", "through": 12}}
+{"id": "seal", "op": "dispatch", "args": {"direction": "forward", "visit": 3, "at": 12, "instance": "folio-17"}}
+{"id": "sealed", "op": "receipt", "args": {"token": "seal", "provider": "case-shop-v2", "result": "applied", "at": 13}}
+{"id": "handoff-timer", "op": "advance", "args": {"instance": "folio-17", "through": 19}}
+{"id": "release-too-early", "op": "dispatch", "args": {"direction": "undo", "visit": 1, "at": 19, "instance": "folio-17"}}
+{"id": "unseal", "op": "dispatch", "args": {"direction": "undo", "visit": 3, "at": 19, "instance": "folio-17"}}
+{"id": "uncertain-unseal", "op": "receipt", "args": {"token": "unseal", "provider": "case-shop-v2", "result": "unknown", "at": 20}}
+{"id": "retry-too-early", "op": "dispatch", "args": {"direction": "undo", "visit": 3, "at": 20, "instance": "folio-17"}}
+{"id": "unseal-failed", "op": "reconcile", "args": {"token": "unseal", "provider": "case-shop-v2", "result": "failed", "at": 21}}
+{"id": "unseal-retry", "op": "dispatch", "args": {"direction": "undo", "visit": 3, "at": 21, "instance": "folio-17"}}
+{"id": "unsealed", "op": "receipt", "args": {"token": "unseal-retry", "provider": "case-shop-v2", "result": "applied", "at": 22}}
+{"id": "release", "op": "dispatch", "args": {"direction": "undo", "visit": 1, "at": 22, "instance": "folio-17"}}
+{"id": "released", "op": "receipt", "args": {"token": "release", "provider": "vault", "result": "applied", "at": 23}}

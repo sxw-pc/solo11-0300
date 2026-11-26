@@ -1,0 +1,2 @@
+{"id": "signal", "op": "signal", "args": {"instance": "folio-17", "visit": 2, "signal": "permit", "at": 12, "payload": {"permit": "P-7"}}}
+{"id": "advance", "op": "advance", "args": {"instance": "folio-17", "through": 12}}
