@@ -1,0 +1,2 @@
+{"id":"publish-pack","op":"publish","args":{"family":"packing","version":1,"start":"pack","required":[],"steps":{"pack":{"kind":"effect","provider":"case-shop","action":"pack","undo":"unpack","next":"done"},"done":{"kind":"end","outcome":"complete"}}}}
+{"id":"start-box","op":"start","args":{"instance":"case-7","family":"packing","version":1,"at":1,"data":{}}}

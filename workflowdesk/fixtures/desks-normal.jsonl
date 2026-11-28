@@ -1,0 +1,3 @@
+{"id":"window-a","op":"publish_window","args":{"window":"morning","desk":"A","opens":3,"closes":7,"seats":1}}
+{"id":"seat-a","op":"book_desk","args":{"window":"morning","instance":"case-7","visit":1,"at":2}}
+{"id":"checkin-a","op":"check_in","args":{"booking":"seat-a","at":3}}

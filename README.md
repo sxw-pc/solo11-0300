@@ -70,3 +70,7 @@ python -B -m workflowdesk --db effects.sqlite audit
 - `journal.py` 用 `BEGIN IMMEDIATE` 序列化写入。业务状态与原始命令、当时裁决同提交。业务拒绝用保存点隔离，意外中断会回滚整个命令。
 - `audit` 从持久化的原始 UTF-8 命令行重建另一个临时磁盘库，逐表比较包括历史和已拒绝收据在内的全部行。它不会修改被审计的状态。磁盘库本身是本地信任边界，重演用于发现状态和输入不一致。
 - 合成供应方层没有真实网络投递。`effect_key` 是逻辑效果身份，`token` 是此次尝试身份。外部执行器应依据两者和持久派工结果实现幂等。图上限为 128 步，只有等待步骤是活迁移停点。
+
+## 封装台订位
+
+使用 `desks` 子系统或 `apply` 提交命令。`publish_window` 记录工位、半开时间窗和席数（`window, desk, opens, closes, seats`），同一工位的有效窗口不能重叠。`book_desk` 给一个仍待派工的效果保留一席（`window, instance, visit, at`）。订位用命令 ID 标识，`release_desk` 接受 `booking` 释放尚未用掉的席位。`check_in` 接受 `booking, at`，在对应窗口内按原效果合同派工，可直接把签到命令 ID 作为供应方回执令牌。已使用的席位占用该窗口容量；传统派工入口仍可处理未预约的业务。
