@@ -70,3 +70,7 @@ python -B -m workflowdesk --db effects.sqlite audit
 - `journal.py` 用 `BEGIN IMMEDIATE` 序列化写入。业务状态与原始命令、当时裁决同提交。业务拒绝用保存点隔离，意外中断会回滚整个命令。
 - `audit` 从持久化的原始 UTF-8 命令行重建另一个临时磁盘库，逐表比较包括历史和已拒绝收据在内的全部行。它不会修改被审计的状态。磁盘库本身是本地信任边界，重演用于发现状态和输入不一致。
 - 合成供应方层没有真实网络投递。`effect_key` 是逻辑效果身份，`token` 是此次尝试身份。外部执行器应依据两者和持久派工结果实现幂等。图上限为 128 步，只有等待步骤是活迁移停点。
+
+## 运输温控记录
+
+`transit` 子系统记录箱内合成温度。`register_monitor` 登记半开校准有效区间与读数修正量（`monitor, opens, closes, shift`）。`read_monitor` 接受 `calibration, at, raw`，保存当时校准后的整数值。`assess_travel` 接受 `instance, calibration, opens, closes, minimum, maximum, max_gap`，凭选定的单次校准出具 `within_limits`、`excursion` 或 `gap`；边界也计入相邻样本间距，既有核准记录可随 `audit` 重演。CLI 例子可加载 `transit-setup.jsonl` 后运行 `transit-normal.jsonl` 或 `transit-failure.jsonl`。

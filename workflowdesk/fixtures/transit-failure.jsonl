@@ -1,0 +1,3 @@
+{"id":"cal-a","op":"register_monitor","args":{"monitor":"case-a","opens":0,"closes":10,"shift":1}}
+{"id":"late-reading","op":"read_monitor","args":{"calibration":"cal-a","at":10,"raw":4}}
+{"id":"condition-gap","op":"assess_travel","args":{"instance":"folio-17","calibration":"cal-a","opens":0,"closes":4,"minimum":4,"maximum":6,"max_gap":2}}
