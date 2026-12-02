@@ -1,0 +1,4 @@
+{"id": "handoff-cred", "op": "register_handoff", "args": {"instance": "folio-17", "old_calibration": "cal-a", "new_calibration": "cal-b", "handoff_times": [5, 6], "clock_sync": "sync-b-cred", "authority": "evidence", "evidence": ["swap-a-side", "swap-b-side"]}}
+{"id": "accept-partial", "op": "accept_handoff", "args": {"instance": "folio-17", "handoff": "handoff-cred", "opens": 0, "closes": 12, "minimum": 4, "maximum": 6, "max_gap": 3}}
+{"id": "handoff-orig", "op": "register_handoff", "args": {"instance": "folio-17", "old_calibration": "cal-a", "new_calibration": "cal-b", "handoff_times": [6], "clock_sync": "sync-b-orig", "authority": "original", "evidence": ["trusted-original-paper"]}}
+{"id": "accept-full", "op": "accept_handoff", "args": {"instance": "folio-17", "handoff": "handoff-orig", "opens": 0, "closes": 12, "minimum": 4, "maximum": 6, "max_gap": 3}}

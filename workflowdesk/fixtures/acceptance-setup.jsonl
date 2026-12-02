@@ -1,0 +1,12 @@
+{"id": "publish-folio-1", "op": "publish", "args": {"family": "folio", "version": 1, "start": "reserve", "required": ["crate"], "steps": {"reserve": {"kind": "effect", "provider": "vault", "action": "reserve_v1", "undo": "release_v1", "next": "permit"}, "permit": {"kind": "wait", "signal": "permit", "delay": 10, "tie": "signal", "on_signal": "pack", "on_timer": "undo"}, "pack": {"kind": "effect", "provider": "case-shop", "action": "pack_v1", "undo": "unpack_v1", "next": "handoff"}, "handoff": {"kind": "wait", "signal": "handoff", "delay": 8, "tie": "timer", "on_signal": "done", "on_timer": "undo"}, "done": {"kind": "end", "outcome": "complete"}, "undo": {"kind": "end", "outcome": "unwind"}}}}
+{"id": "folio-17-start", "op": "start", "args": {"instance": "folio-17", "family": "folio", "version": 1, "at": 0, "data": {"crate": "C-17"}}}
+{"id": "cal-a", "op": "register_monitor", "args": {"monitor": "thermometer-a", "opens": 0, "closes": 12, "shift": 0}}
+{"id": "a-0", "op": "read_monitor", "args": {"calibration": "cal-a", "at": 0, "raw": 5}}
+{"id": "a-3", "op": "read_monitor", "args": {"calibration": "cal-a", "at": 3, "raw": 5}}
+{"id": "a-6", "op": "read_monitor", "args": {"calibration": "cal-a", "at": 6, "raw": 6}}
+{"id": "cal-b", "op": "register_monitor", "args": {"monitor": "thermometer-b", "opens": 0, "closes": 12, "shift": 0}}
+{"id": "b-first", "op": "read_monitor", "args": {"calibration": "cal-b", "at": 4, "raw": 9}}
+{"id": "b-second", "op": "read_monitor", "args": {"calibration": "cal-b", "at": 7, "raw": 5}}
+{"id": "b-third", "op": "read_monitor", "args": {"calibration": "cal-b", "at": 10, "raw": 5}}
+{"id": "sync-b-cred", "op": "register_clock_sync", "args": {"calibration": "cal-b", "slow_offsets": [1, 2], "authority": "credential"}}
+{"id": "sync-b-orig", "op": "register_clock_sync", "args": {"calibration": "cal-b", "slow": 1, "authority": "original"}}

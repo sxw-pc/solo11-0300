@@ -73,4 +73,30 @@ python -B -m workflowdesk --db effects.sqlite audit
 
 ## 运输温控记录
 
-`transit` 子系统记录箱内合成温度。`register_monitor` 登记半开校准有效区间与读数修正量（`monitor, opens, closes, shift`）。`read_monitor` 接受 `calibration, at, raw`，保存当时校准后的整数值。`assess_travel` 接受 `instance, calibration, opens, closes, minimum, maximum, max_gap`，凭选定的单次校准出具 `within_limits`、`excursion` 或 `gap`；边界也计入相邻样本间距，既有核准记录可随 `audit` 重演。CLI 例子可加载 `transit-setup.jsonl` 后运行 `transit-normal.jsonl` 或 `transit-failure.jsonl`。
+`transit` 子系统记录箱内合成温度。`register_monitor` 登记半开校准有效区间与读数修正量（`monitor, opens, closes, shift`）。`read_monitor` 接受 `calibration, at, raw`，保存当时校准后的整数值。`assess_travel` 接受 `instance, calibration, opens, closes, minimum, maximum, max_gap`，凭选定的单次校准出具 `within_limits`、`excursion` 或 `gap`；返回值额外带 `intervals`，逐段指出超温样本点或超过间距上限的空档 `[start, end]`。边界也计入相邻样本间距，既有核准记录可随 `audit` 重演。CLI 例子可加载 `transit-setup.jsonl` 后运行 `transit-normal.jsonl` 或 `transit-failure.jsonl`。
+
+### 换机交接验收（两台温度计、同一条运输刻度）
+
+途中换过一次温度计后，两批读数分属各自的 `monitor_calibrations`。`assess_travel` 只能用一段校准验收整段运输；`acceptance` 子系统（`workflowdesk/acceptance.py`，同时并入 `transit` 组）办理一次换机验收，先把两只表的时钟换算和责任交接放进同一条运输刻度，再枚举**合法交接链**：
+
+- `register_clock_sync`（`monitors.py`，操作名也接受 `sync_clock`）登记新表时钟凭据：`calibration, slow_offsets`（或单个 `slow`），含义为 `运输刻度 = 本机刻度 + slow`（新表比运输慢的刻数）。已交付同步凭据可给出候选集合（如 `[1, 2]`，`authority:"credential"`）；可信原件只确认一个偏移（`authority:"original"` 且必须单值）。
+- `register_handoff` 登记交接记录：`instance, old_calibration(A), new_calibration(B), handoff_times`（运输刻度上的候选交接刻），可选 `clock_sync` 绑定 B 的时钟凭据、`authority`（`evidence`/`original`）与 `evidence`（一对交接证据身份列表）。
+- `accept_handoff`（别名 `accept_swap`、`assess_handoff`、`handoff_acceptance`）接受旅程 `opens, closes`、温限 `minimum, maximum`、`max_gap`，以及 `handoff` 记录引用或内联 `old_calibration/new_calibration/handoff_times/slow_offsets/clock_sync`。它对每个 `(slow, handoff)` 候选链分别裁定：A 只为 `[opens, handoff]` 作证（含交接当刻），B 换算后只为 `[handoff, closes]` 作证（含交接当刻，该刻两表均可提交读数）；每段沿用同一间距与温限规则。
+
+裁决 `decision`：
+
+- 唯一合法链（可信原件同时钉死偏移与交接刻）：链合格为 `release`（可整段卸货，`can_unload=true`）；交接后有效读数超温为 `excursion`；存在超过上限的空档为 `insufficient_evidence`。后两者都在 `intervals`/`blocked_intervals` 中给出使卸货不能确认的区间。
+- 多条候选链且结果混合：出具 `partial` 部分验收。`quarantine` 是把所有候选链中**可能违规的最短区间**合并后的隔离区（同一超温读数在不同时钟候选下的位置取包络），`accepted_intervals` 是其余已确认合格、可照常入库的区段；`release_candidates` 列出一旦原件确认即可整段放行的 `(slow, handoff)` 链。若所有候选链都只有空档则直接 `insufficient_evidence`，若所有候选链的交接后有效读数都超温则直接 `excursion`。
+
+每次验收以命令 ID 为主键写入 `handoff_verdicts` 并保存完整结果；旧放行结论不被后续补件改写。司机合法补交晚到的校准或读数并重开工作台后，新命令 ID 只能产生一条新的复验结论；旧命令 ID 重放返回当时结果，`audit` 从原始命令日志重建并逐表比对，旧结论仍能按当时证据复核。
+
+0→12、间距上限 3 的标准场景见 `tests/test_acceptance.py` 与 `workflowdesk/fixtures/acceptance-{setup,normal,failure}.jsonl`：A 在运输刻度 0、3、6 合格；B 本机记 4、7、10（首样本超温，后两个正常），同步凭据只确定慢 1 或 2 刻，交接可能在第 5 或第 6 刻。枚举四条链得 `(1,5) excursion`、`(1,6) within_limits`、`(2,5) excursion`、`(2,6) excursion`：原件在途时部分验收把最短可能违规区间 `[5,6]` 隔离、`[0,5]` 与 `[6,12]` 入库；可信原件同时确认慢 1 刻与第 6 刻交接后签 `release`，B 本机第 4 刻（换算到运输第 5 刻）的超温读数因落在交接前而排除出有效接管（`excluded_evidence` 注明 `before_handoff_responsibility`），但仍保留在 `monitor_readings` 中留档。
+
+`test_naive_sorted_splice_counterexample_has_no_legal_handoff_chain` 固定了反例：A 仅在运输刻度 0 有合格读数，B 本机 3、6、9 均合格；把两批原始时间戳常规排序拼合得到 `[0,3,6,9,12]`、间距恰好 3，看似连续合格，但在 `slow∈{1,2}`、`handoff∈{5,6}` 的任一合法链下 A 责任段 `[0,h]` 都有 5/6 刻空档，验收只能给 `insufficient_evidence` 与区间 `[0,6]`。未被同一条合法交接链覆盖的两份读数，不能拼成无断档的一路合格证据。
+
+```text
+python -B -m workflowdesk --db accept.sqlite apply workflowdesk/fixtures/acceptance-setup.jsonl
+python -B -m workflowdesk --db accept.sqlite acceptance workflowdesk/fixtures/acceptance-normal.jsonl
+python -B -m workflowdesk --db accept.sqlite audit
+python -B -m unittest discover -s tests
+```

@@ -1,0 +1,4 @@
+{"id": "handoff-same-meter", "op": "register_handoff", "args": {"instance": "folio-17", "old_calibration": "cal-a", "new_calibration": "cal-a", "handoff_times": [5, 6]}}
+{"id": "accept-unknown-record", "op": "accept_handoff", "args": {"instance": "folio-17", "handoff": "handoff-missing", "opens": 0, "closes": 12, "minimum": 4, "maximum": 6, "max_gap": 3}}
+{"id": "accept-handoff-at-close", "op": "accept_handoff", "args": {"instance": "folio-17", "old_calibration": "cal-a", "new_calibration": "cal-b", "opens": 0, "closes": 12, "minimum": 4, "maximum": 6, "max_gap": 3, "slow_offsets": [1], "handoff_times": [12]}}
+{"id": "handoff-empty-times", "op": "register_handoff", "args": {"instance": "folio-17", "old_calibration": "cal-a", "new_calibration": "cal-b", "handoff_times": []}}

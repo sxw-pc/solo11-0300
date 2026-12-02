@@ -1,6 +1,6 @@
-"""Offline durable workflow definition and migration bench."""
+"""Persistent workflow versioning and migration bench."""
 
-from . import condition, definitions, effects, machine, migration, monitors, runtime
+from . import acceptance, condition, definitions, effects, machine, migration, monitors, runtime
 from .journal import Journal
 
 GROUPS = {
@@ -8,11 +8,12 @@ GROUPS = {
     'runtime': runtime.HANDLERS,
     'migration': migration.HANDLERS,
     'effects': effects.HANDLERS,
-    'transit': monitors.HANDLERS | condition.HANDLERS,
+    'transit': monitors.HANDLERS | condition.HANDLERS | acceptance.HANDLERS,
+    'acceptance': acceptance.HANDLERS,
 }
 
 
 def open_store(path):
     handlers = {op: handler for group in GROUPS.values() for op, handler in group.items()}
-    return Journal(path, (definitions.SCHEMA, machine.SCHEMA, migration.SCHEMA, effects.SCHEMA, monitors.SCHEMA, condition.SCHEMA), handlers)
-
+    return Journal(path, (definitions.SCHEMA, machine.SCHEMA, migration.SCHEMA, effects.SCHEMA,
+                          monitors.SCHEMA, condition.SCHEMA, acceptance.SCHEMA), handlers)
