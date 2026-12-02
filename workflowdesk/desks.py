@@ -14,6 +14,18 @@ def window(db, key):
     return one(db, 'SELECT * FROM work_windows WHERE id=?', (key,), 'window_not_found')
 
 
+def occupied(db, key):
+    """Seats no longer available for new bookings in a window."""
+    return db.execute(
+        "SELECT COUNT(*) FROM desk_bookings WHERE work_window=? AND state IN ('held','used')",
+        (key,)).fetchone()[0]
+
+
+def remaining(db, work):
+    """Free seats at this moment, counting only what is actually still held or used."""
+    return work['seats'] - occupied(db, work['id'])
+
+
 def publish_window(db, command_id, args):
     fields(args, ('window', 'desk', 'opens', 'closes', 'seats'))
     key = identifier(args['window'])

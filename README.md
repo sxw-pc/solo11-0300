@@ -74,3 +74,14 @@ python -B -m workflowdesk --db effects.sqlite audit
 ## 封装台订位
 
 使用 `desks` 子系统或 `apply` 提交命令。`publish_window` 记录工位、半开时间窗和席数（`window, desk, opens, closes, seats`），同一工位的有效窗口不能重叠。`book_desk` 给一个仍待派工的效果保留一席（`window, instance, visit, at`）。订位用命令 ID 标识，`release_desk` 接受 `booking` 释放尚未用掉的席位。`check_in` 接受 `booking, at`，在对应窗口内按原效果合同派工，可直接把签到命令 ID 作为供应方回执令牌。已使用的席位占用该窗口容量；传统派工入口仍可处理未预约的业务。
+
+### 成组择窗
+
+值班员一次安排多份作业时，逐份下单会把只有单一可达窗口的订单挤出。成组路径把一组待订位订单作为整体裁决，每笔订单在自己的 `windows` 候选内择窗：
+
+| 操作 | `args` 字段 | 裁决和持久结果 |
+| --- | --- | --- |
+| `preview_group` | `orders, require_all, at` | 只按当时实际剩余容量给出建议，不保留任何席位。每个 `orders` 元素为 `instance, visit, windows`（可选 `booking`），返回 `seated`、`unseated` 与各窗 `remaining`。预览不是预约，重放同一命令 ID 只返回原裁决。 |
+| `book_group` | `orders, require_all, at` | 在写事务内按实际剩余席位重新裁决并一次成组确认。`require_all` 为真时全组到齐才落账，否则整组拒绝（`desk_group_unmatched`，空业务变更），绝不留下半组；为假时尽最大容量成交，未取得席位的订单列入 `unseated` 并注明原因。 |
+
+择窗是订单到多席窗口的容量二分匹配，窗口按最早开窗优先。全组模式按 `(instance, visit)` 内容序处理，因此同一组需求在任何输入顺序下都得到相同的完整分配；尽力模式保留值班员的输入顺序作为偏好。容量始终从 `held`/`used` 订位实时统计：先前发出的预览在另一连接占走最后一席后不会被当成新预约，成组确认会用当下剩余席位重新裁决。成交生成的 `desk_bookings` 行与单笔 `book_desk` 完全一致，可继续 `check_in` 或 `release_desk`；订位 ID 默认为 `<命令ID>.<instance>`，也可用每笔订单的 `booking` 显式指定。
